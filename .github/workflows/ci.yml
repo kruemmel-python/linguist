@@ -4,10 +4,10 @@ on:
   # Trigger the workflow on push or pull request, but only for the main branch
   push:
     branches:
-      - main
+      - codex/kr-ci
   pull_request:
     branches:
-      - main
+      - codex/kr-ci
   merge_group:
 
 permissions:
@@ -90,3 +90,12 @@ jobs:
       run: bundle exec rake samples
     - name: Run cross-validation
       run: bundle exec script/cross-validation --test 2>&1
+
+  grammar:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - run: |
+        git submodule update --init vendor/grammars/kr-unified-grammar
+        script/grammar-compiler add vendor/grammars/kr-unified-grammar
+        git diff --exit-code grammars.yml
